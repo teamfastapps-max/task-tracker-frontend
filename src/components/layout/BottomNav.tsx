@@ -26,9 +26,8 @@ export function BottomNav() {
         {/* Home */}
         <Link
           href="/dashboard"
-          className={`flex flex-col items-center justify-center py-1 flex-1 transition-all ${
-            isHomeActive ? 'text-[#9B7BFF]' : 'text-[#A6B1D0] hover:text-white'
-          }`}
+          className={`flex flex-col items-center justify-center py-1 flex-1 transition-all ${isHomeActive ? 'text-[#9B7BFF]' : 'text-[#A6B1D0] hover:text-white'
+            }`}
         >
           <LayoutDashboard className="w-5 h-5 mb-1" />
           <span className="text-[10px] font-semibold tracking-wider">Home</span>
@@ -38,9 +37,8 @@ export function BottomNav() {
         {/* Tasks */}
         <Link
           href="/tasks"
-          className={`flex flex-col items-center justify-center py-1 flex-1 transition-all ${
-            isTasksActive ? 'text-[#9B7BFF]' : 'text-[#A6B1D0] hover:text-white'
-          }`}
+          className={`flex flex-col items-center justify-center py-1 flex-1 transition-all ${isTasksActive ? 'text-[#9B7BFF]' : 'text-[#A6B1D0] hover:text-white'
+            }`}
         >
           <CheckSquare className="w-5 h-5 mb-1" />
           <span className="text-[10px] font-semibold tracking-wider">Tasks</span>
@@ -61,9 +59,8 @@ export function BottomNav() {
         {/* Teams */}
         <Link
           href="/teams"
-          className={`flex flex-col items-center justify-center py-1 flex-1 transition-all ${
-            isTeamsActive ? 'text-[#9B7BFF]' : 'text-[#A6B1D0] hover:text-white'
-          }`}
+          className={`flex flex-col items-center justify-center py-1 flex-1 transition-all ${isTeamsActive ? 'text-[#9B7BFF]' : 'text-[#A6B1D0] hover:text-white'
+            }`}
         >
           <Users className="w-5 h-5 mb-1" />
           <span className="text-[10px] font-semibold tracking-wider">Teams</span>
@@ -73,17 +70,12 @@ export function BottomNav() {
         {/* More / Profile */}
         <Link
           href="/profile"
-          className={`flex flex-col items-center justify-center py-1 flex-1 transition-all relative ${
-            isMoreActive ? 'text-[#9B7BFF]' : 'text-[#A6B1D0] hover:text-white'
-          }`}
+          className={`flex flex-col items-center justify-center py-1 flex-1 transition-all relative ${isMoreActive ? 'text-[#9B7BFF]' : 'text-[#A6B1D0] hover:text-white'
+            }`}
         >
           <div className="relative">
             <Menu className="w-5 h-5 mb-1" />
-            {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1.5 w-3.5 h-3.5 bg-[#F43F5E] text-white text-[9px] font-bold rounded-full flex items-center justify-center">
-                {unreadCount > 9 ? '9+' : unreadCount}
-              </span>
-            )}
+
           </div>
           <span className="text-[10px] font-semibold tracking-wider">More</span>
           {isMoreActive && <span className="w-1 h-1 bg-[#9B7BFF] rounded-full mt-0.5" />}
@@ -92,3 +84,4 @@ export function BottomNav() {
     </nav>
   );
 }
+

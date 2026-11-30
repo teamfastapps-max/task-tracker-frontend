@@ -4,8 +4,11 @@ import { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLoginMutation } from '@/store/api/authApi';
+import { useRecordLoginLocationMutation } from '@/store/api/locationsApi';
 import { useAppDispatch } from '@/store/hooks';
 import { showToast } from '@/store/slices/uiSlice';
+import { logout } from '@/store/slices/authSlice';
+import { LocationPermissionModal } from '@/components/common/LocationPermissionModal';
 import { TaskTrackerLogo } from '@/components/common/TaskTrackerLogo';
 import { Input } from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
@@ -24,8 +27,16 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const [login, { isLoading }] = useLoginMutation();
+  // ── Location flow state ──────────────────────────────────────────────────
+  // 'idle'      → user hasn't submitted yet
+  // 'asking'    → login succeeded, now showing location popup
+  // 'recording' → sending location to backend
+  const [locationStep, setLocationStep] = useState<'idle' | 'asking' | 'recording'>('idle');
 
+  const [login, { isLoading }] = useLoginMutation();
+  const [recordLoginLocation] = useRecordLoginLocationMutation();
+
+  // ── 1. Submit credentials ────────────────────────────────────────────────
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
@@ -37,87 +48,127 @@ function LoginForm() {
 
     try {
       await login({ email: email.trim(), password }).unwrap();
-      dispatch(showToast({ message: 'Welcome back! Signed in successfully.', type: 'success' }));
-      router.push(redirectUrl);
+      // Credentials OK → now ask for location
+      setLocationStep('asking');
     } catch (err: any) {
-      const msg = err?.data?.detail || err?.data?.message || 'Invalid email or password. Please try again.';
+      const msg =
+        err?.data?.detail ||
+        err?.data?.message ||
+        'Invalid email or password. Please try again.';
       setErrorMessage(typeof msg === 'string' ? msg : JSON.stringify(msg));
     }
   };
 
+  // ── 2a. User allowed location ────────────────────────────────────────────
+  const handleLocationAllowed = async (coords: {
+    latitude: number;
+    longitude: number;
+    address?: string;
+  }) => {
+    setLocationStep('recording');
+    try {
+      const record = await recordLoginLocation(coords).unwrap();
+      // Store the location_id in localStorage so logout can reference it
+      localStorage.setItem('tasktracker_location_id', record.id);
+    } catch {
+      // Non-blocking: location record failure should NOT block login
+    }
+    dispatch(showToast({ message: 'Welcome back! Signed in successfully.', type: 'success' }));
+    router.push(redirectUrl);
+  };
+
+  // ── 2b. User denied location → auto logout ───────────────────────────────
+  const handleLocationDenied = () => {
+    dispatch(logout());
+    setLocationStep('idle');
+    setErrorMessage('Location access is required. You have been signed out.');
+  };
+
   return (
-    <main className="relative z-10 w-full max-w-md bg-[#141B35]/70 backdrop-blur-xl border border-[#252F55] rounded-3xl p-6 sm:p-8 shadow-[0px_16px_48px_rgba(8,11,26,0.9)]">
-      {/* Brand Header */}
-      <div className="flex flex-col items-center text-center mb-6">
-        <TaskTrackerLogo size="lg" className="mb-3" />
-        <h2 className="text-2xl font-bold text-white tracking-tight">Sign In to TaskTracker</h2>
-        <p className="text-xs text-[#A6B1D0] mt-1">Enter your credentials to access your workspace</p>
-      </div>
+    <>
+      {/* Location Permission Popup — shown after successful credential check */}
+      {locationStep === 'asking' || locationStep === 'recording' ? (
+        <LocationPermissionModal
+          onAllow={handleLocationAllowed}
+          onDeny={handleLocationDenied}
+        />
+      ) : null}
 
-      {/* Error Banner */}
-      {errorMessage && (
-        <div className="mb-5 p-3 rounded-xl bg-[#F43F5E]/15 border border-[#F43F5E]/30 text-[#F43F5E] text-xs font-semibold leading-relaxed animate-in fade-in">
-          {errorMessage}
+      <main className="relative z-10 w-full max-w-md bg-[#141B35]/70 backdrop-blur-xl border border-[#252F55] rounded-3xl p-6 sm:p-8 shadow-[0px_16px_48px_rgba(8,11,26,0.9)]">
+        {/* Brand Header */}
+        <div className="flex flex-col items-center text-center mb-6">
+          <TaskTrackerLogo size="lg" className="mb-3" />
+          <h2 className="text-2xl font-bold text-white tracking-tight">Sign In to TaskTracker</h2>
+          <p className="text-xs text-[#A6B1D0] mt-1">Enter your credentials to access your workspace</p>
         </div>
-      )}
 
-      {/* Form */}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <Input
-          label="Email Address"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="name@company.com"
-          required
-          autoComplete="email"
-          icon={<Mail className="w-4 h-4" />}
-        />
-
-        <Input
-          label="Password"
-          type={showPassword ? 'text' : 'password'}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Enter your password"
-          required
-          autoComplete="current-password"
-          icon={<Lock className="w-4 h-4" />}
-          rightElement={
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="hover:text-white transition-colors"
-            >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
-          }
-        />
-
-        <Button type="submit" size="lg" isLoading={isLoading} className="mt-2">
-
-          <div className="flex items-center justify-center gap-2">
-            <span>Sign In</span>
-            <ArrowRight className="w-4 h-4" />
+        {/* Error Banner */}
+        {errorMessage && (
+          <div className="mb-5 p-3 rounded-xl bg-[#F43F5E]/15 border border-[#F43F5E]/30 text-[#F43F5E] text-xs font-semibold leading-relaxed animate-in fade-in">
+            {errorMessage}
           </div>
-        </Button>
-      </form>
+        )}
 
-      {/* Demo Credentials Helper */}
-      <div className="mt-5 p-3 rounded-xl bg-[#0D1228] border border-[#252F55]/80 text-[11px] text-[#A6B1D0] space-y-1">
-        <p className="font-bold text-[#C8BFFF]">Backend Demo Credentials:</p>
-        <p>Email: <code className="text-white font-mono">admin@example.com</code></p>
-        <p>Password: <code className="text-white font-mono">admin12345</code></p>
-      </div>
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Input
+            label="Email Address"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="name@company.com"
+            required
+            autoComplete="email"
+            icon={<Mail className="w-4 h-4" />}
+          />
 
-      {/* Footer Link to Register */}
-      <p className="text-center text-xs text-[#A6B1D0] mt-6">
-        Don&apos;t have an account?{' '}
-        <Link href="/register" className="font-bold text-[#9B7BFF] hover:text-[#C8BFFF] transition-colors underline underline-offset-4">
-          Sign Up
-        </Link>
-      </p>
-    </main>
+          <Input
+            label="Password"
+            type={showPassword ? 'text' : 'password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Enter your password"
+            required
+            autoComplete="current-password"
+            icon={<Lock className="w-4 h-4" />}
+            rightElement={
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="hover:text-white transition-colors"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            }
+          />
+
+          <Button type="submit" size="lg" isLoading={isLoading} className="mt-2">
+            <div className="flex items-center justify-center gap-2">
+              <span>Sign In</span>
+              <ArrowRight className="w-4 h-4" />
+            </div>
+          </Button>
+        </form>
+
+        {/* Demo Credentials Helper */}
+        <div className="mt-5 p-3 rounded-xl bg-[#0D1228] border border-[#252F55]/80 text-[11px] text-[#A6B1D0] space-y-1">
+          <p className="font-bold text-[#C8BFFF]">Backend Demo Credentials:</p>
+          <p>Email: <code className="text-white font-mono">admin@example.com</code></p>
+          <p>Password: <code className="text-white font-mono">admin12345</code></p>
+        </div>
+
+        {/* Footer Link to Register */}
+        <p className="text-center text-xs text-[#A6B1D0] mt-6">
+          Don&apos;t have an account?{' '}
+          <Link
+            href="/register"
+            className="font-bold text-[#9B7BFF] hover:text-[#C8BFFF] transition-colors underline underline-offset-4"
+          >
+            Sign Up
+          </Link>
+        </p>
+      </main>
+    </>
   );
 }
 
@@ -134,4 +185,3 @@ export default function LoginPage() {
     </div>
   );
 }
-

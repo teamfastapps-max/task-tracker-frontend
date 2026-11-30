@@ -147,7 +147,7 @@ export default function RegisterPage() {
 
           <Button type="submit" size="lg" isLoading={isLoading} className="mt-3">
 
-            <div>
+            <div className="flex items-center justify-center gap-2">
               <span>Create Account</span>
               <ArrowRight className="w-4 h-4" />
 

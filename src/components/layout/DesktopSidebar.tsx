@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useLogoutUserMutation } from '@/store/api/authApi';
+import { useRecordLogoutLocationMutation } from '@/store/api/locationsApi';
 import { useGetUnreadCountQuery } from '@/store/api/notificationsApi';
 import { getInitials } from '@/lib/utils';
 
@@ -27,6 +28,7 @@ export function DesktopSidebar() {
   const dispatch = useAppDispatch();
   const { user, refreshToken, isAuthenticated } = useAppSelector((state) => state.auth);
   const [logoutApi] = useLogoutUserMutation();
+  const [recordLogoutLocation] = useRecordLogoutLocationMutation();
   const { data: unreadData } = useGetUnreadCountQuery(undefined, { skip: !isAuthenticated });
   const unreadCount = unreadData?.unread_count || 0;
 
@@ -35,6 +37,36 @@ export function DesktopSidebar() {
   const isAdminOrManager = user.role === 'admin' || user.role === 'manager';
 
   const handleLogout = async () => {
+    const locationId = typeof window !== 'undefined'
+      ? localStorage.getItem('tasktracker_location_id')
+      : null;
+
+    // ── Step 1: Record logout location FIRST (must finish before token is revoked) ──
+    if (locationId && navigator.geolocation) {
+      await new Promise<void>((resolve) => {
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            try {
+              await recordLogoutLocation({
+                location_id: locationId,
+                latitude: pos.coords.latitude,
+                longitude: pos.coords.longitude,
+              }).unwrap();
+            } catch { }
+            localStorage.removeItem('tasktracker_location_id');
+            resolve();
+          },
+          () => {
+            // Denied or error — don't block logout
+            localStorage.removeItem('tasktracker_location_id');
+            resolve();
+          },
+          { timeout: 5000 }
+        );
+      });
+    }
+
+    // ── Step 2: Revoke token AFTER location is saved ──
     try {
       if (refreshToken) {
         await logoutApi({ refresh_token: refreshToken }).unwrap();
