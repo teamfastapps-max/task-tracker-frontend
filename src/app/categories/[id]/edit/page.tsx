@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useGetCategoryQuery, useUpdateCategoryMutation } from '@/store/api/categoriesApi';
-import { useAppDispatch } from '@/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { showToast } from '@/store/slices/uiSlice';
 import { AuthGuard } from '@/components/layout/AuthGuard';
 import { Header } from '@/components/layout/Header';
@@ -27,9 +27,12 @@ export default function EditCategoryPage() {
   const params = useParams();
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const { user } = useAppSelector((state) => state.auth);
   const categoryId = params.id as string;
 
-  const { data: category, isLoading: isCategoryLoading } = useGetCategoryQuery(categoryId, { skip: !categoryId });
+  const { data: category, isLoading: isCategoryLoading } = useGetCategoryQuery(categoryId, {
+    skip: !categoryId || user?.role !== 'admin',
+  });
   const [updateCategory, { isLoading: isUpdating }] = useUpdateCategoryMutation();
 
   const [name, setName] = useState('');
@@ -74,7 +77,7 @@ export default function EditCategoryPage() {
 
   if (isCategoryLoading) {
     return (
-      <AuthGuard>
+      <AuthGuard allowedRoles={['admin']}>
         <div className="min-h-screen bg-[#080B1A]">
           <Header showBack backHref="/categories" title="Edit Category" />
           <div className="max-w-xl mx-auto p-6 space-y-4">
@@ -87,7 +90,7 @@ export default function EditCategoryPage() {
   }
 
   return (
-    <AuthGuard allowedRoles={['admin', 'manager', 'team_lead']}>
+    <AuthGuard allowedRoles={['admin']}>
       <div className="min-h-screen bg-[#080B1A]">
         <Header showBack backHref="/categories" title="Edit Category" />
 

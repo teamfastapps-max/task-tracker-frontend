@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useGetAdminDashboardQuery } from '@/store/api/dashboardApi';
+import { useAppSelector } from '@/store/hooks';
 import { AuthGuard } from '@/components/layout/AuthGuard';
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/common/Card';
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
+  const { user } = useAppSelector((state) => state.auth);
   const { data: stats, isLoading } = useGetAdminDashboardQuery();
 
   return (
@@ -135,22 +137,24 @@ export default function AdminDashboardPage() {
               </span>
             </Link>
 
-            <Link
-              href="/categories"
-              className="bg-[#141B35] hover:bg-[#192343] border border-[#252F55] hover:border-[#7547FF]/50 rounded-2xl p-5 transition-all group"
-            >
-              <div className="w-10 h-10 rounded-xl bg-[#10B981]/15 border border-[#10B981]/30 flex items-center justify-center text-[#10B981] mb-3 group-hover:scale-105 transition-transform">
-                <CheckSquare className="w-5 h-5" />
-              </div>
-              <h4 className="text-sm font-bold text-white mb-1">Taxonomy & Categories</h4>
-              <p className="text-xs text-[#A6B1D0] mb-4">
-                Configure task classification badges, colors, and workflows across the organization.
-              </p>
-              <span className="text-xs font-semibold text-[#10B981] flex items-center space-x-1">
-                <span>Manage Categories</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </span>
-            </Link>
+            {user?.role === 'admin' && (
+              <Link
+                href="/categories"
+                className="bg-[#141B35] hover:bg-[#192343] border border-[#252F55] hover:border-[#7547FF]/50 rounded-2xl p-5 transition-all group"
+              >
+                <div className="w-10 h-10 rounded-xl bg-[#10B981]/15 border border-[#10B981]/30 flex items-center justify-center text-[#10B981] mb-3 group-hover:scale-105 transition-transform">
+                  <CheckSquare className="w-5 h-5" />
+                </div>
+                <h4 className="text-sm font-bold text-white mb-1">Taxonomy & Categories</h4>
+                <p className="text-xs text-[#A6B1D0] mb-4">
+                  Configure task classification badges, colors, and workflows across the organization.
+                </p>
+                <span className="text-xs font-semibold text-[#10B981] flex items-center space-x-1">
+                  <span>Manage Categories</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                </span>
+              </Link>
+            )}
           </div>
         </div>
       </div>

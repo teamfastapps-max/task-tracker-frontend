@@ -28,7 +28,7 @@ import {
 export default function MyProfilePage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { refreshToken } = useAppSelector((state) => state.auth);
+  const { refreshToken, user } = useAppSelector((state) => state.auth);
 
   const { data: profile, isLoading } = useGetMyProfileQuery();
   const [logoutApi, { isLoading: isLoggingOut }] = useLogoutUserMutation();
@@ -118,23 +118,25 @@ export default function MyProfilePage() {
               <ChevronRight className="w-4 h-4 text-[#A6B1D0] group-hover:translate-x-1 transition-transform" />
             </Link>
 
-            <Link
-              href="/categories"
-              className="flex items-center justify-between p-3.5 rounded-xl hover:bg-[#192343] transition-colors group"
-            >
-              <div className="flex items-center space-x-3">
-                <div className="w-9 h-9 rounded-xl bg-[#10B981]/15 border border-[#10B981]/30 flex items-center justify-center text-[#10B981]">
-                  <FolderKanban className="w-4 h-4" />
+            {(profile?.role || user?.role) === 'admin' && (
+              <Link
+                href="/categories"
+                className="flex items-center justify-between p-3.5 rounded-xl hover:bg-[#192343] transition-colors group"
+              >
+                <div className="flex items-center space-x-3">
+                  <div className="w-9 h-9 rounded-xl bg-[#10B981]/15 border border-[#10B981]/30 flex items-center justify-center text-[#10B981]">
+                    <FolderKanban className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-white group-hover:text-[#C8BFFF] transition-colors">
+                      Categories
+                    </h4>
+                    <p className="text-[11px] text-[#A6B1D0]">View task classification taxonomy</p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="text-xs font-bold text-white group-hover:text-[#C8BFFF] transition-colors">
-                    Categories
-                  </h4>
-                  <p className="text-[11px] text-[#A6B1D0]">View task classification taxonomy</p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-[#A6B1D0] group-hover:translate-x-1 transition-transform" />
-            </Link>
+                <ChevronRight className="w-4 h-4 text-[#A6B1D0] group-hover:translate-x-1 transition-transform" />
+              </Link>
+            )}
 
             {/* Logout button */}
             <button

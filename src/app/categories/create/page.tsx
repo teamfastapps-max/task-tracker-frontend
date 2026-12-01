@@ -58,7 +58,7 @@ export default function CreateCategoryPage() {
   };
 
   return (
-    <AuthGuard allowedRoles={['admin', 'manager', 'team_lead']}>
+    <AuthGuard allowedRoles={['admin']}>
       <div className="min-h-screen bg-[#080B1A]">
         <Header showBack backHref="/categories" title="Create Category" />
 

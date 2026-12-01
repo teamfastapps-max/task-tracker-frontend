@@ -6,7 +6,7 @@ import { useCreateTaskMutation } from '@/store/api/tasksApi';
 import { useListCategoriesQuery } from '@/store/api/categoriesApi';
 import { useListTeamsQuery } from '@/store/api/teamsApi';
 import { useListUsersQuery } from '@/store/api/usersApi';
-import { useAppDispatch } from '@/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { showToast } from '@/store/slices/uiSlice';
 import { AuthGuard } from '@/components/layout/AuthGuard';
 import { Header } from '@/components/layout/Header';
@@ -22,6 +22,8 @@ function CreateTaskForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
+  const { user } = useAppSelector((state) => state.auth);
+  const isAdmin = user?.role === 'admin';
 
   const preselectedTeam = searchParams.get('team_id') || '';
 
@@ -37,9 +39,9 @@ function CreateTaskForm() {
   const [errorMessage, setErrorMessage] = useState('');
 
   const [createTask, { isLoading }] = useCreateTaskMutation();
-  const { data: categoriesData } = useListCategoriesQuery();
-  const { data: teamsData } = useListTeamsQuery();
-  const { data: usersData } = useListUsersQuery({ is_active: true });
+  const { data: categoriesData } = useListCategoriesQuery(undefined, { skip: !isAdmin });
+  const { data: teamsData } = useListTeamsQuery(undefined, { skip: !isAdmin });
+  const { data: usersData } = useListUsersQuery({ is_active: true }, { skip: !isAdmin });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,9 +58,9 @@ function CreateTaskForm() {
         description: description.trim() || undefined,
         priority,
         status,
-        category_id: categoryId || undefined,
-        team_id: teamId || undefined,
-        assigned_to_id: assignedToId || undefined,
+        category_id: isAdmin ? categoryId || undefined : undefined,
+        team_id: isAdmin ? teamId || undefined : undefined,
+        assigned_to_id: isAdmin ? assignedToId || undefined : undefined,
         start_date: startDate ? new Date(startDate).toISOString() : undefined,
         due_date: dueDate ? new Date(dueDate).toISOString() : undefined,
       }).unwrap();
@@ -130,40 +132,44 @@ function CreateTaskForm() {
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Select
-            label="Category"
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            options={[
-              { value: '', label: 'Select Category...' },
-              ...(categoriesData?.items?.map((c) => ({ value: c.id, label: c.name })) || []),
-            ]}
-          />
+        {isAdmin && (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Select
+                label="Category"
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                options={[
+                  { value: '', label: 'Select Category...' },
+                  ...(categoriesData?.items?.map((c) => ({ value: c.id, label: c.name })) || []),
+                ]}
+              />
 
-          <Select
-            label="Assigned Team"
-            value={teamId}
-            onChange={(e) => setTeamId(e.target.value)}
-            options={[
-              { value: '', label: 'Select Team...' },
-              ...(teamsData?.items?.map((t) => ({ value: t.id, label: t.name })) || []),
-            ]}
-          />
-        </div>
+              <Select
+                label="Assigned Team"
+                value={teamId}
+                onChange={(e) => setTeamId(e.target.value)}
+                options={[
+                  { value: '', label: 'Select Team...' },
+                  ...(teamsData?.items?.map((t) => ({ value: t.id, label: t.name })) || []),
+                ]}
+              />
+            </div>
 
-        <Select
-          label="Assignee"
-          value={assignedToId}
-          onChange={(e) => setAssignedToId(e.target.value)}
-          options={[
-            { value: '', label: 'Unassigned' },
-            ...(usersData?.items?.map((u) => ({
-              value: u.id,
-              label: `${u.first_name} ${u.last_name} (${u.email})`,
-            })) || []),
-          ]}
-        />
+            <Select
+              label="Assignee"
+              value={assignedToId}
+              onChange={(e) => setAssignedToId(e.target.value)}
+              options={[
+                { value: '', label: 'Unassigned' },
+                ...(usersData?.items?.map((u) => ({
+                  value: u.id,
+                  label: `${u.first_name} ${u.last_name} (${u.email})`,
+                })) || []),
+              ]}
+            />
+          </>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input

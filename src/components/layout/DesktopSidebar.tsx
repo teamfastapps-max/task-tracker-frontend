@@ -97,7 +97,9 @@ export function DesktopSidebar() {
       title: 'COLLABORATION',
       items: [
         { label: 'My Teams', href: '/teams', icon: Users },
-        { label: 'Categories', href: '/categories', icon: FolderKanban },
+        ...(user.role === 'admin'
+          ? [{ label: 'Categories', href: '/categories', icon: FolderKanban }]
+          : []),
         ...(isAdminOrManager
           ? [{ label: 'User Directory', href: '/users', icon: UserCheck }]
           : []),

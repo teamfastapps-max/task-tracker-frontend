@@ -185,7 +185,7 @@ export default function TeamDetailsPage() {
                   className="px-4 py-2.5 rounded-xl bg-[#0D1228] border border-[#252F55] hover:border-[#7547FF] text-white text-xs font-semibold flex items-center justify-center space-x-2 transition-all"
                 >
                   <LayoutDashboard className="w-4 h-4 text-[#9B7BFF]" />
-                  <span>Team Telemetry</span>
+                  <span>Team Details</span>
                 </Link>
                 {isLeaderOrAdmin && (
                   <Button

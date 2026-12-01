@@ -22,10 +22,11 @@ export default function CategoriesListPage() {
   const [search, setSearch] = useState('');
   const [categoryToDelete, setCategoryToDelete] = useState<{ id: string; name: string } | null>(null);
 
-  const { data: categoriesData, isLoading } = useListCategoriesQuery();
+  const isAdmin = user?.role === 'admin';
+  const { data: categoriesData, isLoading } = useListCategoriesQuery(undefined, { skip: !isAdmin });
   const [deleteCategory, { isLoading: isDeleting }] = useDeleteCategoryMutation();
 
-  const isLeadOrAdmin = user?.role === 'admin' || user?.role === 'manager' || user?.role === 'team_lead';
+  const isLeadOrAdmin = isAdmin;
 
   const categories = categoriesData?.items || [];
   const filtered = categories.filter(
@@ -46,7 +47,7 @@ export default function CategoriesListPage() {
   };
 
   return (
-    <AuthGuard>
+    <AuthGuard allowedRoles={['admin']}>
       <div className="min-h-screen bg-[#080B1A]">
         <Header
           title="Categories"
