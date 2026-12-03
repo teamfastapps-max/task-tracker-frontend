@@ -7,9 +7,9 @@ export interface LoginLocationRequest {
 }
 
 export interface LogoutLocationRequest {
-  location_id: string;
-  latitude: number;
-  longitude: number;
+  location_id?: string;
+  latitude?: number;
+  longitude?: number;
   address?: string;
 }
 
@@ -35,6 +35,7 @@ export const locationsApi = baseApi.injectEndpoints({
         method: 'POST',
         body,
       }),
+      invalidatesTags: ['Attendance'],
     }),
 
     recordLogoutLocation: builder.mutation<UserLocationResponse, LogoutLocationRequest>({
@@ -43,6 +44,7 @@ export const locationsApi = baseApi.injectEndpoints({
         method: 'PATCH',
         body,
       }),
+      invalidatesTags: ['Attendance'],
     }),
 
     getMyLocationHistory: builder.query<UserLocationResponse[], void>({

@@ -110,9 +110,9 @@ export default function AdminDashboardPage() {
               <div className="w-10 h-10 rounded-xl bg-[#5528F5]/15 border border-[#5528F5]/30 flex items-center justify-center text-[#9B7BFF] mb-3 group-hover:scale-105 transition-transform">
                 <Users className="w-5 h-5" />
               </div>
-              <h4 className="text-sm font-bold text-white mb-1">User Management</h4>
+              <h4 className="text-sm font-bold text-white mb-1">User Management &amp; Attendance</h4>
               <p className="text-xs text-[#A6B1D0] mb-4">
-                View user profiles, provision new accounts, modify roles, and toggle activity status.
+                View login/logout logs, total working time, profiles, roles, and account activity.
               </p>
               <span className="text-xs font-semibold text-[#9B7BFF] flex items-center space-x-1">
                 <span>Manage Users</span>

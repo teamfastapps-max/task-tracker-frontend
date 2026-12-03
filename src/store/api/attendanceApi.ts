@@ -1,4 +1,5 @@
 import { baseApi } from './baseApi';
+import { UserLocationResponse } from './locationsApi';
 
 export interface ClockInRequest {
   location_id?: string;
@@ -27,6 +28,26 @@ export interface AttendanceStatusResponse {
   active_session: WorkSessionResponse | null;
   today_completed_seconds: number;
   recent_sessions: WorkSessionResponse[];
+}
+
+export interface AdminUserActivitySummary {
+  user_id: string;
+  last_login_at: string | null;
+  last_logout_at: string | null;
+  today_completed_seconds: number;
+  total_completed_seconds: number;
+  active_session: WorkSessionResponse | null;
+}
+
+export interface AdminUserActivityDetailResponse {
+  user_id: string;
+  last_login_at: string | null;
+  last_logout_at: string | null;
+  today_completed_seconds: number;
+  total_completed_seconds: number;
+  active_session: WorkSessionResponse | null;
+  work_sessions: WorkSessionResponse[];
+  location_logs: UserLocationResponse[];
 }
 
 export const attendanceApi = baseApi.injectEndpoints({
@@ -74,6 +95,16 @@ export const attendanceApi = baseApi.injectEndpoints({
       query: () => '/api/v1/attendance/history',
       providesTags: ['Attendance'],
     }),
+
+    getAdminUsersActivitySummary: builder.query<AdminUserActivitySummary[], void>({
+      query: () => '/api/v1/attendance/admin/users-summary',
+      providesTags: ['Attendance'],
+    }),
+
+    getAdminUserActivityDetail: builder.query<AdminUserActivityDetailResponse, string>({
+      query: (userId) => `/api/v1/attendance/admin/users/${userId}`,
+      providesTags: ['Attendance'],
+    }),
   }),
 });
 
@@ -84,4 +115,6 @@ export const {
   useResumeWorkMutation,
   useClockOutMutation,
   useGetAttendanceHistoryQuery,
+  useGetAdminUsersActivitySummaryQuery,
+  useGetAdminUserActivityDetailQuery,
 } = attendanceApi;

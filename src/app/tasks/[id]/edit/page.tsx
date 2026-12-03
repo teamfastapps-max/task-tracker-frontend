@@ -6,7 +6,7 @@ import { useGetTaskQuery, useUpdateTaskMutation } from '@/store/api/tasksApi';
 import { useListCategoriesQuery } from '@/store/api/categoriesApi';
 import { useListTeamsQuery } from '@/store/api/teamsApi';
 import { useListUsersQuery } from '@/store/api/usersApi';
-import { useAppDispatch } from '@/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { showToast } from '@/store/slices/uiSlice';
 import { AuthGuard } from '@/components/layout/AuthGuard';
 import { Header } from '@/components/layout/Header';
@@ -21,14 +21,16 @@ export default function EditTaskPage() {
   const params = useParams();
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const { user } = useAppSelector((state) => state.auth);
+  const isAdmin = user?.role === 'admin';
   const taskId = params.id as string;
 
   const { data: task, isLoading: isTaskLoading } = useGetTaskQuery(taskId, { skip: !taskId });
   const [updateTask, { isLoading: isUpdating }] = useUpdateTaskMutation();
 
-  const { data: categoriesData } = useListCategoriesQuery();
-  const { data: teamsData } = useListTeamsQuery();
-  const { data: usersData } = useListUsersQuery({ is_active: true });
+  const { data: categoriesData } = useListCategoriesQuery(undefined, { skip: !isAdmin });
+  const { data: teamsData } = useListTeamsQuery(undefined, { skip: !isAdmin });
+  const { data: usersData } = useListUsersQuery({ is_active: true }, { skip: !isAdmin });
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -72,9 +74,13 @@ export default function EditTaskPage() {
           description: description.trim() || null,
           priority,
           status,
-          category_id: categoryId || null,
-          team_id: teamId || null,
-          assigned_to_id: assignedToId || null,
+          ...(isAdmin
+            ? {
+                category_id: categoryId || null,
+                team_id: teamId || null,
+                assigned_to_id: assignedToId || null,
+              }
+            : {}),
           start_date: startDate ? new Date(startDate).toISOString() : null,
           due_date: dueDate ? new Date(dueDate).toISOString() : null,
         },
@@ -165,40 +171,44 @@ export default function EditTaskPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Select
-                  label="Category"
-                  value={categoryId}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  options={[
-                    { value: '', label: 'Select Category...' },
-                    ...(categoriesData?.items?.map((c) => ({ value: c.id, label: c.name })) || []),
-                  ]}
-                />
+              {isAdmin && (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <Select
+                      label="Category"
+                      value={categoryId}
+                      onChange={(e) => setCategoryId(e.target.value)}
+                      options={[
+                        { value: '', label: 'Select Category...' },
+                        ...(categoriesData?.items?.map((c) => ({ value: c.id, label: c.name })) || []),
+                      ]}
+                    />
 
-                <Select
-                  label="Assigned Team"
-                  value={teamId}
-                  onChange={(e) => setTeamId(e.target.value)}
-                  options={[
-                    { value: '', label: 'Select Team...' },
-                    ...(teamsData?.items?.map((t) => ({ value: t.id, label: t.name })) || []),
-                  ]}
-                />
-              </div>
+                    <Select
+                      label="Assigned Team"
+                      value={teamId}
+                      onChange={(e) => setTeamId(e.target.value)}
+                      options={[
+                        { value: '', label: 'Select Team...' },
+                        ...(teamsData?.items?.map((t) => ({ value: t.id, label: t.name })) || []),
+                      ]}
+                    />
+                  </div>
 
-              <Select
-                label="Assignee"
-                value={assignedToId}
-                onChange={(e) => setAssignedToId(e.target.value)}
-                options={[
-                  { value: '', label: 'Unassigned' },
-                  ...(usersData?.items?.map((u) => ({
-                    value: u.id,
-                    label: `${u.first_name} ${u.last_name} (${u.email})`,
-                  })) || []),
-                ]}
-              />
+                  <Select
+                    label="Assignee"
+                    value={assignedToId}
+                    onChange={(e) => setAssignedToId(e.target.value)}
+                    options={[
+                      { value: '', label: 'Unassigned' },
+                      ...(usersData?.items?.map((u) => ({
+                        value: u.id,
+                        label: `${u.first_name} ${u.last_name} (${u.email})`,
+                      })) || []),
+                    ]}
+                  />
+                </>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input

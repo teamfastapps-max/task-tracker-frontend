@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
   Kanban,
@@ -17,20 +17,16 @@ import {
   Layers,
   Clock,
 } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { useLogoutUserMutation } from '@/store/api/authApi';
-import { useRecordLogoutLocationMutation } from '@/store/api/locationsApi';
+import { useAppSelector } from '@/store/hooks';
 import { useGetAttendanceStatusQuery } from '@/store/api/attendanceApi';
 import { useGetUnreadCountQuery } from '@/store/api/notificationsApi';
+import { useAppLogout } from '@/hooks/useAppLogout';
 import { getInitials } from '@/lib/utils';
 
 export function DesktopSidebar() {
   const pathname = usePathname();
-  const router = useRouter();
-  const dispatch = useAppDispatch();
-  const { user, refreshToken, isAuthenticated } = useAppSelector((state) => state.auth);
-  const [logoutApi] = useLogoutUserMutation();
-  const [recordLogoutLocation] = useRecordLogoutLocationMutation();
+  const { user, isAuthenticated } = useAppSelector((state) => state.auth);
+  const { performLogout, isLoggingOut } = useAppLogout();
   const { data: unreadData } = useGetUnreadCountQuery(undefined, { skip: !isAuthenticated });
   const { data: attendanceData } = useGetAttendanceStatusQuery(undefined, { skip: !isAuthenticated });
   const unreadCount = unreadData?.unread_count || 0;
@@ -41,44 +37,7 @@ export function DesktopSidebar() {
 
   const isAdminOrManager = user.role === 'admin' || user.role === 'manager';
 
-  const handleLogout = async () => {
-    const locationId = typeof window !== 'undefined'
-      ? localStorage.getItem('tasktracker_location_id')
-      : null;
-
-    // ── Step 1: Record logout location FIRST (must finish before token is revoked) ──
-    if (locationId && navigator.geolocation) {
-      await new Promise<void>((resolve) => {
-        navigator.geolocation.getCurrentPosition(
-          async (pos) => {
-            try {
-              await recordLogoutLocation({
-                location_id: locationId,
-                latitude: pos.coords.latitude,
-                longitude: pos.coords.longitude,
-              }).unwrap();
-            } catch { }
-            localStorage.removeItem('tasktracker_location_id');
-            resolve();
-          },
-          () => {
-            // Denied or error — don't block logout
-            localStorage.removeItem('tasktracker_location_id');
-            resolve();
-          },
-          { timeout: 5000 }
-        );
-      });
-    }
-
-    // ── Step 2: Revoke token AFTER location is saved ──
-    try {
-      if (refreshToken) {
-        await logoutApi({ refresh_token: refreshToken }).unwrap();
-      }
-    } catch { }
-    router.push('/login');
-  };
+  const handleLogout = () => performLogout(false);
 
   const navLinks = [
     {
@@ -94,7 +53,7 @@ export function DesktopSidebar() {
     {
       title: 'TASKS & WORKFLOW',
       items: [
-        { label: 'All Tasks', href: '/tasks', icon: CheckSquare },
+        { label: user.role === 'admin' ? 'All Tasks' : 'My Task', href: '/tasks', icon: CheckSquare },
         { label: 'Kanban Board', href: '/tasks/kanban', icon: Kanban },
         { label: 'New Task', href: '/tasks/create', icon: PlusCircle },
       ],
@@ -150,7 +109,12 @@ export function DesktopSidebar() {
               const isActive =
                 item.href === '/dashboard'
                   ? pathname === '/dashboard'
-                  : pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+                  : item.href === '/tasks'
+                  ? pathname === '/tasks' ||
+                    (pathname.startsWith('/tasks/') &&
+                      !pathname.startsWith('/tasks/kanban') &&
+                      !pathname.startsWith('/tasks/create'))
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
               return (
                 <Link
@@ -207,8 +171,9 @@ export function DesktopSidebar() {
           </Link>
           <button
             onClick={handleLogout}
+            disabled={isLoggingOut}
             title="Log Out"
-            className="p-2 text-[#A6B1D0] hover:text-[#F43F5E] hover:bg-[#141B35] rounded-lg transition-colors ml-2"
+            className="p-2 text-[#A6B1D0] hover:text-[#F43F5E] hover:bg-[#141B35] rounded-lg transition-colors ml-2 disabled:opacity-50"
           >
             <LogOut className="w-4 h-4" />
           </button>

@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useListTasksQuery } from '@/store/api/tasksApi';
-import { useListCategoriesQuery } from '@/store/api/categoriesApi';
 import { useListTeamsQuery } from '@/store/api/teamsApi';
+import { useAppSelector } from '@/store/hooks';
 import { AuthGuard } from '@/components/layout/AuthGuard';
 import { Header } from '@/components/layout/Header';
 import { Badge } from '@/components/common/Badge';
@@ -25,6 +25,9 @@ import {
 } from 'lucide-react';
 
 export default function TasksListPage() {
+  const { user } = useAppSelector((state) => state.auth);
+  const isAdmin = user?.role === 'admin';
+
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<TaskStatus | ''>('');
   const [priorityFilter, setPriorityFilter] = useState<TaskPriority | ''>('');
@@ -32,16 +35,19 @@ export default function TasksListPage() {
   const [page, setPage] = useState(1);
   const pageSize = 12;
 
-  const { data: tasksData, isLoading, isFetching } = useListTasksQuery({
-    page,
-    page_size: pageSize,
-    search: search.trim() || undefined,
-    status: statusFilter || undefined,
-    priority: priorityFilter || undefined,
-    team_id: teamFilter || undefined,
-  });
+  const { data: tasksData, isLoading, isFetching } = useListTasksQuery(
+    {
+      page,
+      page_size: pageSize,
+      search: search.trim() || undefined,
+      status: statusFilter || undefined,
+      priority: priorityFilter || undefined,
+      team_id: teamFilter || undefined,
+      assigned_to_id: !isAdmin ? user?.id : undefined,
+    },
+    { skip: !user }
+  );
 
-  const { data: categoriesData } = useListCategoriesQuery();
   const { data: teamsData } = useListTeamsQuery();
 
   const tasks = tasksData?.items || [];
@@ -60,7 +66,7 @@ export default function TasksListPage() {
     <AuthGuard>
       <div className="min-h-screen bg-[#080B1A]">
         <Header
-          title="Tasks"
+          title={isAdmin ? 'Tasks' : 'My Task'}
           rightAction={
             <Link
               href="/tasks/kanban"

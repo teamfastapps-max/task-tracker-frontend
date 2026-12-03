@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react';
 import Link from 'next/link';
 import { useListTasksQuery, useUpdateTaskMutation } from '@/store/api/tasksApi';
+import { useAppSelector } from '@/store/hooks';
 import { AuthGuard } from '@/components/layout/AuthGuard';
 import { Header } from '@/components/layout/Header';
 import { Badge } from '@/components/common/Badge';
@@ -11,7 +12,17 @@ import { formatDate } from '@/lib/utils';
 import { Plus, List, Calendar } from 'lucide-react';
 
 export default function KanbanBoardPage() {
-  const { data: tasksData, isLoading } = useListTasksQuery({ page: 1, page_size: 100 });
+  const { user } = useAppSelector((state) => state.auth);
+  const isAdmin = user?.role === 'admin';
+
+  const { data: tasksData, isLoading } = useListTasksQuery(
+    {
+      page: 1,
+      page_size: 100,
+      assigned_to_id: !isAdmin ? user?.id : undefined,
+    },
+    { skip: !user }
+  );
   const [updateTask] = useUpdateTaskMutation();
 
   // ── Drag state ──────────────────────────────────────────────────────────

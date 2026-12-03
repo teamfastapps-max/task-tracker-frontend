@@ -1,11 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useGetMyProfileQuery } from '@/store/api/usersApi';
-import { useLogoutUserMutation } from '@/store/api/authApi';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { showToast } from '@/store/slices/uiSlice';
+import { useAppSelector } from '@/store/hooks';
+import { useAppLogout } from '@/hooks/useAppLogout';
 import { AuthGuard } from '@/components/layout/AuthGuard';
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/common/Card';
@@ -29,22 +27,12 @@ import {
 } from 'lucide-react';
 
 export default function MyProfilePage() {
-  const router = useRouter();
-  const dispatch = useAppDispatch();
-  const { refreshToken, user } = useAppSelector((state) => state.auth);
+  const { user } = useAppSelector((state) => state.auth);
+  const { performLogout, isLoggingOut } = useAppLogout();
 
   const { data: profile, isLoading } = useGetMyProfileQuery();
-  const [logoutApi, { isLoading: isLoggingOut }] = useLogoutUserMutation();
 
-  const handleLogout = async () => {
-    try {
-      if (refreshToken) {
-        await logoutApi({ refresh_token: refreshToken }).unwrap();
-      }
-    } catch {}
-    dispatch(showToast({ message: 'Signed out successfully', type: 'info' }));
-    router.push('/login');
-  };
+  const handleLogout = () => performLogout(true);
 
   return (
     <AuthGuard>

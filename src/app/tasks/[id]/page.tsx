@@ -181,7 +181,7 @@ export default function TaskDetailsPage() {
           backHref="/tasks"
           title="Task Details"
           rightAction={
-            <div className="flex items-center space-x-2">
+            <div className="hidden sm:flex items-center space-x-2">
               <Link
                 href={`/tasks/${taskId}/edit`}
                 className="p-2 rounded-xl bg-[#141B35] hover:bg-[#192343] border border-[#252F55] text-[#A6B1D0] hover:text-white transition-colors"
@@ -200,25 +200,45 @@ export default function TaskDetailsPage() {
           }
         />
 
-        <div className="max-w-4xl mx-auto px-4 md:px-8 py-6 space-y-6">
+        <div className="max-w-4xl mx-auto px-3.5 sm:px-4 md:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6">
           {/* Main Task Header Card */}
-          <div className="bg-[#141B35] border border-[#252F55] rounded-3xl p-6 shadow-xl space-y-4">
-            {/* Top Badges */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center space-x-2">
-                {task.category && (
-                  <span
-                    className="px-2.5 py-0.5 rounded-full text-xs font-bold text-white shadow-sm"
-                    style={{ backgroundColor: task.category.color || '#6366F1' }}
+          <div className="bg-[#141B35] border border-[#252F55] rounded-3xl p-4 sm:p-6 shadow-xl space-y-4">
+            {/* Top Badges & Mobile Actions */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center flex-wrap gap-2">
+                  {task.category && (
+                    <span
+                      className="px-2.5 py-0.5 rounded-full text-xs font-bold text-white shadow-sm"
+                      style={{ backgroundColor: task.category.color || '#6366F1' }}
+                    >
+                      {task.category.name}
+                    </span>
+                  )}
+                  <Badge variant="priority" priority={task.priority} />
+                </div>
+
+                {/* Mobile Edit / Delete Buttons */}
+                <div className="flex sm:hidden items-center space-x-1.5 shrink-0">
+                  <Link
+                    href={`/tasks/${taskId}/edit`}
+                    className="p-2 rounded-xl bg-[#0D1228] hover:bg-[#192343] border border-[#252F55] text-[#A6B1D0] hover:text-white transition-colors"
+                    title="Edit Task"
                   >
-                    {task.category.name}
-                  </span>
-                )}
-                <Badge variant="priority" priority={task.priority} />
+                    <Edit2 className="w-3.5 h-3.5" />
+                  </Link>
+                  <button
+                    onClick={() => setIsDeleteModalOpen(true)}
+                    className="p-2 rounded-xl bg-[#0D1228] hover:bg-[#F43F5E]/20 border border-[#252F55] hover:border-[#F43F5E]/40 text-[#A6B1D0] hover:text-[#F43F5E] transition-colors"
+                    title="Delete Task"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
 
               {/* Status Select dropdown */}
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center justify-between sm:justify-end space-x-2">
                 <span className="text-xs text-[#A6B1D0]">Status:</span>
                 <select
                   value={task.status}
@@ -236,22 +256,22 @@ export default function TaskDetailsPage() {
             </div>
 
             {/* Task Title */}
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-snug">
+            <h1 className="text-lg sm:text-2xl font-extrabold text-white tracking-tight leading-snug break-words">
               {task.title}
             </h1>
 
             {/* Description */}
-            <div className="bg-[#0D1228] border border-[#252F55]/60 rounded-2xl p-4 text-xs sm:text-sm text-[#A6B1D0] leading-relaxed whitespace-pre-wrap">
+            <div className="bg-[#0D1228] border border-[#252F55]/60 rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm text-[#A6B1D0] leading-relaxed whitespace-pre-wrap break-words">
               {task.description || 'No description provided for this task.'}
             </div>
 
             {/* Meta Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs border-t border-[#252F55]/60">
-              <div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 text-xs border-t border-[#252F55]/60">
+              <div className="min-w-0">
                 <span className="text-[#64748B] block mb-1">Assignee</span>
                 {task.assigned_to_user ? (
-                  <div className="flex items-center space-x-1.5 font-semibold text-white">
-                    <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-[#5528F5] to-[#7547FF] flex items-center justify-center text-[9px]">
+                  <div className="flex items-center space-x-1.5 font-semibold text-white min-w-0">
+                    <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-[#5528F5] to-[#7547FF] flex items-center justify-center text-[9px] text-white shrink-0">
                       {getInitials(task.assigned_to_user.first_name, task.assigned_to_user.last_name)}
                     </div>
                     <span className="truncate">{task.assigned_to_user.first_name} {task.assigned_to_user.last_name}</span>
@@ -261,19 +281,19 @@ export default function TaskDetailsPage() {
                 )}
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <span className="text-[#64748B] block mb-1">Creator</span>
                 <span className="font-semibold text-white truncate block">
                   {task.creator_user ? `${task.creator_user.first_name} ${task.creator_user.last_name}` : 'System'}
                 </span>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <span className="text-[#64748B] block mb-1">Start Date</span>
                 <span className="font-semibold text-white">{formatDate(task.start_date)}</span>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <span className="text-[#64748B] block mb-1">Due Date</span>
                 <span className="font-semibold text-white">{formatDate(task.due_date)}</span>
               </div>
@@ -281,41 +301,41 @@ export default function TaskDetailsPage() {
           </div>
 
           {/* Collaboration Tabs */}
-          <div className="bg-[#141B35] border border-[#252F55] rounded-3xl p-6 shadow-xl space-y-6">
-            <div className="flex items-center space-x-2 border-b border-[#252F55] pb-3">
+          <div className="bg-[#141B35] border border-[#252F55] rounded-3xl p-4 sm:p-6 shadow-xl space-y-5 sm:space-y-6">
+            <div className="flex items-center gap-1.5 sm:gap-2 border-b border-[#252F55] pb-3 overflow-x-auto no-scrollbar">
               <button
                 onClick={() => setActiveTab('comments')}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`flex items-center justify-center space-x-1.5 px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
                   activeTab === 'comments'
                     ? 'bg-[#5528F5] text-white shadow-[0_2px_12px_rgba(85,40,245,0.4)]'
                     : 'text-[#A6B1D0] hover:text-white hover:bg-[#192343]'
                 }`}
               >
-                <MessageSquare className="w-3.5 h-3.5" />
+                <MessageSquare className="w-3.5 h-3.5 shrink-0" />
                 <span>Comments ({comments.length})</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('attachments')}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`flex items-center justify-center space-x-1.5 px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
                   activeTab === 'attachments'
                     ? 'bg-[#5528F5] text-white shadow-[0_2px_12px_rgba(85,40,245,0.4)]'
                     : 'text-[#A6B1D0] hover:text-white hover:bg-[#192343]'
                 }`}
               >
-                <Paperclip className="w-3.5 h-3.5" />
+                <Paperclip className="w-3.5 h-3.5 shrink-0" />
                 <span>Attachments ({attachments.length})</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('activities')}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`flex items-center justify-center space-x-1.5 px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
                   activeTab === 'activities'
                     ? 'bg-[#5528F5] text-white shadow-[0_2px_12px_rgba(85,40,245,0.4)]'
                     : 'text-[#A6B1D0] hover:text-white hover:bg-[#192343]'
                 }`}
               >
-                <ActivityIcon className="w-3.5 h-3.5" />
+                <ActivityIcon className="w-3.5 h-3.5 shrink-0" />
                 <span>Audit Log</span>
               </button>
             </div>
@@ -405,8 +425,8 @@ export default function TaskDetailsPage() {
                     type="text"
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}
-                    placeholder="Write a comment or technical note..."
-                    className="flex-1 bg-[#0D1228] border border-[#252F55] text-white text-xs rounded-xl px-4 py-2.5 placeholder-[#64748B] focus:border-[#7547FF] focus:ring-1 focus:ring-[#7547FF] outline-none"
+                    placeholder="Write a comment..."
+                    className="min-w-0 flex-1 bg-[#0D1228] border border-[#252F55] text-white text-xs rounded-xl px-3.5 sm:px-4 py-2.5 placeholder-[#64748B] focus:border-[#7547FF] focus:ring-1 focus:ring-[#7547FF] outline-none"
                   />
                   <Button type="submit" size="sm" isLoading={isPostingComment} icon={<Send className="w-3.5 h-3.5" />}>
                     Send
@@ -501,7 +521,7 @@ export default function TaskDetailsPage() {
                         {/* Dot */}
                         <div className="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#5528F5] ring-4 ring-[#141B35]" />
                         <div>
-                          <div className="flex items-center space-x-2">
+                          <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
                             <span className="text-xs font-bold text-white">
                               {act.user ? `${act.user.first_name} ${act.user.last_name}` : 'System'}
                             </span>

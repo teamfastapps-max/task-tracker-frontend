@@ -6,6 +6,10 @@ import {
   useListUsersQuery,
   useUpdateUserMutation,
 } from '@/store/api/usersApi';
+import {
+  useGetAdminUsersActivitySummaryQuery,
+  AdminUserActivitySummary,
+} from '@/store/api/attendanceApi';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { showToast } from '@/store/slices/uiSlice';
 import { AuthGuard } from '@/components/layout/AuthGuard';
@@ -14,23 +18,32 @@ import { Badge } from '@/components/common/Badge';
 import { CardSkeleton } from '@/components/common/Skeleton';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
-import { UserRole } from '@/types';
-import { formatDate, getInitials } from '@/lib/utils';
+import { formatDateTime, getInitials } from '@/lib/utils';
 import {
   Users,
   UserPlus,
   Search,
-  ShieldCheck,
   Edit2,
   PowerOff,
   Power,
   ChevronLeft,
   ChevronRight,
+  LogIn,
+  LogOut as LogOutIcon,
+  Clock,
 } from 'lucide-react';
+
+function formatDurationHm(totalSeconds: number) {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  return `${hrs}Hrs ${mins}Min`;
+}
 
 export default function UserManagementPage() {
   const dispatch = useAppDispatch();
   const { user: currentUser } = useAppSelector((state) => state.auth);
+  const isAdmin = currentUser?.role === 'admin';
 
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState<'all' | 'active' | 'inactive'>('all');
@@ -44,6 +57,14 @@ export default function UserManagementPage() {
     page_size: pageSize,
     is_active: activeFilter === 'all' ? undefined : activeFilter === 'active',
   });
+
+  const { data: activitySummaries } = useGetAdminUsersActivitySummaryQuery(undefined, {
+    skip: !isAdmin,
+    refetchOnMountOrArgChange: true,
+  });
+
+  const activityByUserId = new Map<string, AdminUserActivitySummary>();
+  activitySummaries?.forEach((item) => activityByUserId.set(item.user_id, item));
 
   const [updateUser, { isLoading: isToggling }] = useUpdateUserMutation();
 
@@ -148,17 +169,21 @@ export default function UserManagementPage() {
           ) : (
             <div className="bg-[#141B35] border border-[#252F55] rounded-3xl overflow-hidden shadow-xl">
               <div className="divide-y divide-[#252F55]/60">
-                {filteredUsers.map((u) => (
+                {filteredUsers.map((u) => {
+                  const activity = activityByUserId.get(u.id);
+                  const activeSession = activity?.active_session;
+
+                  return (
                   <div
                     key={u.id}
-                    className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#192343]/60 transition-colors"
+                    className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 hover:bg-[#192343]/60 transition-colors"
                   >
-                    <Link href={`/users/${u.id}`} className="flex items-center space-x-3.5 min-w-0 flex-1">
+                    <Link href={`/users/${u.id}`} className="flex items-start sm:items-center space-x-3.5 min-w-0 flex-1">
                       <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-[#5528F5] to-[#7547FF] flex items-center justify-center font-bold text-xs text-white shrink-0 border border-[#252F55]">
                         {getInitials(u.first_name, u.last_name)}
                       </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center space-x-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center flex-wrap gap-1.5">
                           <h4 className="text-sm font-bold text-white truncate">
                             {u.first_name} {u.last_name}
                           </h4>
@@ -168,13 +193,50 @@ export default function UserManagementPage() {
                               Inactive
                             </span>
                           )}
+                          {isAdmin && activeSession && (
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                activeSession.is_paused
+                                  ? 'bg-[#F59E0B]/15 text-[#F59E0B] border border-[#F59E0B]/30'
+                                  : 'bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30'
+                              }`}
+                            >
+                              {activeSession.is_paused ? 'Paused' : 'Working'}
+                            </span>
+                          )}
                         </div>
                         <p className="text-xs text-[#A6B1D0] truncate mt-0.5">{u.email}</p>
+
+                        {isAdmin && (
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[11px] text-[#A6B1D0]">
+                            <span className="inline-flex items-center gap-1">
+                              <LogIn className="w-3 h-3 text-[#10B981]" />
+                              Login:{' '}
+                              <strong className="text-white">
+                                {activity?.last_login_at ? formatDateTime(activity.last_login_at) : 'Never'}
+                              </strong>
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <LogOutIcon className="w-3 h-3 text-[#F43F5E]" />
+                              Logout:{' '}
+                              <strong className="text-white">
+                                {activity?.last_logout_at ? formatDateTime(activity.last_logout_at) : 'Never'}
+                              </strong>
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="w-3 h-3 text-[#9B7BFF]" />
+                              Total Work:{' '}
+                              <strong className="text-[#9B7BFF]">
+                                {formatDurationHm(activity?.total_completed_seconds || 0)}
+                              </strong>
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </Link>
 
                     {/* Actions */}
-                    <div className="flex items-center space-x-2 shrink-0 self-end sm:self-center">
+                    <div className="flex items-center space-x-2 shrink-0 self-end lg:self-center">
                       <Link
                         href={`/users/${u.id}`}
                         className="px-3 py-1.5 rounded-xl bg-[#0D1228] border border-[#252F55] hover:border-[#7547FF] text-xs font-semibold text-white transition-all"
@@ -211,7 +273,8 @@ export default function UserManagementPage() {
                       )}
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

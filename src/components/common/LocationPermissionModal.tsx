@@ -6,40 +6,44 @@ import { MapPin, ShieldCheck, XCircle, Loader2 } from 'lucide-react';
 interface Props {
   onAllow: (coords: { latitude: number; longitude: number; address?: string }) => void;
   onDeny: () => void;
+  isSubmitting?: boolean;
 }
 
-export function LocationPermissionModal({ onAllow, onDeny }: Props) {
-  const [loading, setLoading] = useState(false);
+export function LocationPermissionModal({ onAllow, onDeny, isSubmitting = false }: Props) {
+  const [locating, setLocating] = useState(false);
   const [error, setError] = useState('');
 
+  const busy = locating || isSubmitting;
+
   const handleAllow = () => {
-    setLoading(true);
+    if (busy) return;
+    setLocating(true);
     setError('');
 
     if (!navigator.geolocation) {
       setError('Your browser does not support location access.');
-      setLoading(false);
+      setLocating(false);
       return;
     }
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        setLoading(false);
+        setLocating(false);
         onAllow({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         });
       },
       (err) => {
-        setLoading(false);
+        setLocating(false);
         if (err.code === err.PERMISSION_DENIED) {
           setError('Location permission denied. You will be signed out.');
-          setTimeout(() => onDeny(), 1800);
+          setTimeout(() => onDeny(), 1500);
         } else {
           setError('Could not get location. Please try again.');
         }
       },
-      { timeout: 10000, maximumAge: 0 }
+      { timeout: 10000, maximumAge: 60000 }
     );
   };
 
@@ -73,24 +77,24 @@ export function LocationPermissionModal({ onAllow, onDeny }: Props) {
         <div className="flex flex-col gap-3 w-full">
           <button
             onClick={handleAllow}
-            disabled={loading}
+            disabled={busy}
             className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-gradient-to-r from-[#5528F5] to-[#7547FF] hover:from-[#6535FF] hover:to-[#8752FF] text-white text-sm font-bold transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-[#5528F5]/30"
           >
-            {loading ? (
+            {busy ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <ShieldCheck className="w-4 h-4" />
             )}
-            {loading ? 'Getting location...' : 'Allow & Continue'}
+            {isSubmitting ? 'Signing in...' : locating ? 'Getting location...' : 'Allow & Continue'}
           </button>
 
           <button
             onClick={onDeny}
-            disabled={loading}
+            disabled={busy}
             className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-transparent border border-[#F43F5E]/40 hover:border-[#F43F5E] text-[#F43F5E] text-sm font-bold transition-all duration-200 disabled:opacity-60"
           >
             <XCircle className="w-4 h-4" />
-            Deny & Sign Out
+            Deny &amp; Sign Out
           </button>
         </div>
 

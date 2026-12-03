@@ -64,33 +64,35 @@ export function Header({ title, showBack = false, backHref, rightAction }: Heade
   };
 
   return (
-    <header className="sticky top-0 z-20 bg-[#080B1A]/85 backdrop-blur-md border-b border-[#252F55] px-4 md:px-8 py-3.5">
-      <div className="flex items-center justify-between max-w-7xl mx-auto">
+    <header className="sticky top-0 z-20 bg-[#080B1A]/85 backdrop-blur-md border-b border-[#252F55] px-3 sm:px-4 md:px-8 py-3 sm:py-3.5 overflow-x-hidden">
+      <div className="flex items-center justify-between gap-2 max-w-7xl mx-auto min-w-0">
         {/* Left section: Back button or Title */}
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1">
           {showBack && (
             <button
               onClick={handleBack}
-              className="p-2 -ml-2 rounded-xl text-[#A6B1D0] hover:text-white hover:bg-[#141B35] transition-colors"
+              className="p-1.5 sm:p-2 -ml-1 sm:-ml-2 rounded-xl text-[#A6B1D0] hover:text-white hover:bg-[#141B35] transition-colors shrink-0"
               aria-label="Back"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
           )}
           {title ? (
-            <h1 className="text-lg md:text-xl font-bold text-white tracking-tight">{title}</h1>
+            <h1 className="text-base sm:text-lg md:text-xl font-bold text-white tracking-tight truncate">
+              {title}
+            </h1>
           ) : (
-            <div className="md:hidden flex items-center space-x-2">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#5528F5] to-[#7547FF] flex items-center justify-center font-bold text-xs text-white">
+            <div className="md:hidden flex items-center space-x-2 min-w-0">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#5528F5] to-[#7547FF] flex items-center justify-center font-bold text-xs text-white shrink-0">
                 TT
               </div>
-              <span className="font-bold text-white text-base">TaskTracker</span>
+              <span className="font-bold text-white text-base truncate">TaskTracker</span>
             </div>
           )}
         </div>
 
         {/* Right Section */}
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
           {rightAction}
 
           <ThemeToggle />
@@ -151,11 +153,11 @@ export function Header({ title, showBack = false, backHref, rightAction }: Heade
                 )}
               </Link>
 
-              {/* Avatar Link to Profile */}
+              {/* Avatar Link to Profile (hidden on narrow phones since BottomNav has More/Profile) */}
               {user && (
                 <Link
                   href="/profile"
-                  className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#5528F5] to-[#7547FF] flex items-center justify-center font-bold text-xs text-white ring-1 ring-[#252F55] hover:ring-[#7547FF] transition-all"
+                  className="hidden sm:flex w-8 h-8 rounded-full bg-gradient-to-tr from-[#5528F5] to-[#7547FF] items-center justify-center font-bold text-xs text-white ring-1 ring-[#252F55] hover:ring-[#7547FF] transition-all shrink-0"
                 >
                   {getInitials(user.first_name, user.last_name)}
                 </Link>

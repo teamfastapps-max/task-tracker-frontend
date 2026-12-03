@@ -3,9 +3,9 @@
 import { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useLoginMutation } from '@/store/api/authApi';
+import { useLoginMutation, useLogoutUserMutation } from '@/store/api/authApi';
 import { useRecordLoginLocationMutation } from '@/store/api/locationsApi';
-import { useAppDispatch } from '@/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { showToast } from '@/store/slices/uiSlice';
 import { logout } from '@/store/slices/authSlice';
 import { LocationPermissionModal } from '@/components/common/LocationPermissionModal';
@@ -35,7 +35,9 @@ function LoginForm() {
   const [locationStep, setLocationStep] = useState<'idle' | 'asking' | 'recording'>('idle');
 
   const [login, { isLoading }] = useLoginMutation();
+  const [logoutApi] = useLogoutUserMutation();
   const [recordLoginLocation] = useRecordLoginLocationMutation();
+  const { refreshToken } = useAppSelector((state) => state.auth);
 
   // ── 1. Submit credentials ────────────────────────────────────────────────
   const handleSubmit = async (e: React.FormEvent) => {
@@ -79,7 +81,12 @@ function LoginForm() {
   };
 
   // ── 2b. User denied location → auto logout ───────────────────────────────
-  const handleLocationDenied = () => {
+  const handleLocationDenied = async () => {
+    try {
+      if (refreshToken) {
+        await logoutApi({ refresh_token: refreshToken }).unwrap();
+      }
+    } catch {}
     dispatch(logout());
     setLocationStep('idle');
     setErrorMessage('Location access is required. You have been signed out.');
@@ -92,6 +99,7 @@ function LoginForm() {
         <LocationPermissionModal
           onAllow={handleLocationAllowed}
           onDeny={handleLocationDenied}
+          isSubmitting={locationStep === 'recording'}
         />
       ) : null}
 
