@@ -1,10 +1,12 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Bell, ArrowLeft, Plus } from 'lucide-react';
+import { Bell, ArrowLeft, Plus, Clock } from 'lucide-react';
 import { useAppSelector } from '@/store/hooks';
 import { useGetUnreadCountQuery } from '@/store/api/notificationsApi';
+import { useGetAttendanceStatusQuery } from '@/store/api/attendanceApi';
 import { getInitials } from '@/lib/utils';
 
 interface HeaderProps {
@@ -18,7 +20,39 @@ export function Header({ title, showBack = false, backHref, rightAction }: Heade
   const router = useRouter();
   const { user, isAuthenticated } = useAppSelector((state) => state.auth);
   const { data: unreadData } = useGetUnreadCountQuery(undefined, { skip: !isAuthenticated });
+  const { data: attendanceData } = useGetAttendanceStatusQuery(undefined, { skip: !isAuthenticated });
   const unreadCount = unreadData?.unread_count || 0;
+  const activeSession = attendanceData?.active_session;
+
+  const [elapsedText, setElapsedText] = useState('');
+
+  useEffect(() => {
+    if (!activeSession) {
+      setElapsedText('');
+      return;
+    }
+
+    const updateElapsed = () => {
+      const startMs = new Date(activeSession.clock_in_at).getTime();
+      const priorPause = activeSession.total_pause_seconds || 0;
+      const refMs =
+        activeSession.is_paused && activeSession.paused_at
+          ? new Date(activeSession.paused_at).getTime()
+          : Date.now();
+      const diff = Math.max(0, Math.floor((refMs - startMs) / 1000) - priorPause);
+
+      const hrs = String(Math.floor(diff / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+      const secs = String(diff % 60).padStart(2, '0');
+      setElapsedText(`${hrs}:${mins}:${secs}`);
+    };
+
+    updateElapsed();
+    if (activeSession.is_paused) return;
+
+    const timer = setInterval(updateElapsed, 1000);
+    return () => clearInterval(timer);
+  }, [activeSession]);
 
   const handleBack = () => {
     if (backHref) {
@@ -60,6 +94,37 @@ export function Header({ title, showBack = false, backHref, rightAction }: Heade
 
           {isAuthenticated && (
             <>
+              {/* Live Work Clock Pill */}
+              <Link
+                href="/attendance"
+                className={`inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                  activeSession
+                    ? activeSession.is_paused
+                      ? 'bg-[#F59E0B]/15 border-[#F59E0B]/40 text-[#F59E0B] hover:bg-[#F59E0B]/25'
+                      : 'bg-[#10B981]/15 border-[#10B981]/40 text-[#10B981] hover:bg-[#10B981]/25'
+                    : 'bg-[#141B35] border-[#252F55] text-[#A6B1D0] hover:text-white hover:border-[#7547FF]/50'
+                }`}
+                title="Open Work Clock"
+              >
+                {activeSession ? (
+                  <>
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        activeSession.is_paused ? 'bg-[#F59E0B]' : 'bg-[#10B981] animate-pulse'
+                      }`}
+                    />
+                    <span className="font-mono font-bold">
+                      {activeSession.is_paused ? `Paused ${elapsedText || '00:00:00'}` : elapsedText || '00:00:00'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Clock className="w-3.5 h-3.5 text-[#9B7BFF]" />
+                    <span className="hidden sm:inline">Clock</span>
+                  </>
+                )}
+              </Link>
+
               {/* Quick Create Task button for desktop */}
               <Link
                 href="/tasks/create"

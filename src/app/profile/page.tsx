@@ -23,6 +23,7 @@ import {
   Users,
   CheckSquare,
   Sparkles,
+  Clock,
 } from 'lucide-react';
 
 export default function MyProfilePage() {
@@ -82,6 +83,24 @@ export default function MyProfilePage() {
 
           {/* Account Actions Navigation List */}
           <div className="bg-[#141B35] border border-[#252F55] rounded-3xl p-4 shadow-xl divide-y divide-[#252F55]/60">
+            <Link
+              href="/attendance"
+              className="flex items-center justify-between p-3.5 rounded-xl hover:bg-[#192343] transition-colors group"
+            >
+              <div className="flex items-center space-x-3">
+                <div className="w-9 h-9 rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/30 flex items-center justify-center text-[#F59E0B]">
+                  <Clock className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-white group-hover:text-[#C8BFFF] transition-colors">
+                    Work Clock & Attendance
+                  </h4>
+                  <p className="text-[11px] text-[#A6B1D0]">Start/end work timer and view shift logs</p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#A6B1D0] group-hover:translate-x-1 transition-transform" />
+            </Link>
+
             <Link
               href="/profile/edit"
               className="flex items-center justify-between p-3.5 rounded-xl hover:bg-[#192343] transition-colors group"

@@ -18,7 +18,7 @@ export function BottomNav() {
   const isTasksActive = pathname.startsWith('/tasks') && pathname !== '/tasks/create';
   const isTeamsActive = pathname.startsWith('/teams');
   const isNotificationsActive = pathname.startsWith('/notifications');
-  const isMoreActive = pathname.startsWith('/profile') || pathname.startsWith('/categories') || pathname.startsWith('/users');
+  const isMoreActive = pathname.startsWith('/profile') || pathname.startsWith('/categories') || pathname.startsWith('/users') || pathname.startsWith('/attendance');
 
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0D1228]/95 backdrop-blur-lg border-t border-[#252F55] px-4 py-2 safe-area-pb">

@@ -71,6 +71,7 @@ export const baseApi = createApi({
     'Notifications',
     'Dashboard',
     'Health',
+    'Attendance',
   ],
   endpoints: () => ({}),
 });

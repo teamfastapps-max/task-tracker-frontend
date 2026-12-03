@@ -15,10 +15,12 @@ import {
   PlusCircle,
   Shield,
   Layers,
+  Clock,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useLogoutUserMutation } from '@/store/api/authApi';
 import { useRecordLogoutLocationMutation } from '@/store/api/locationsApi';
+import { useGetAttendanceStatusQuery } from '@/store/api/attendanceApi';
 import { useGetUnreadCountQuery } from '@/store/api/notificationsApi';
 import { getInitials } from '@/lib/utils';
 
@@ -30,7 +32,10 @@ export function DesktopSidebar() {
   const [logoutApi] = useLogoutUserMutation();
   const [recordLogoutLocation] = useRecordLogoutLocationMutation();
   const { data: unreadData } = useGetUnreadCountQuery(undefined, { skip: !isAuthenticated });
+  const { data: attendanceData } = useGetAttendanceStatusQuery(undefined, { skip: !isAuthenticated });
   const unreadCount = unreadData?.unread_count || 0;
+  const activeSession = attendanceData?.active_session;
+  const isClockedIn = !!activeSession;
 
   if (!isAuthenticated || !user) return null;
 
@@ -79,6 +84,7 @@ export function DesktopSidebar() {
     {
       title: 'DASHBOARDS',
       items: [
+        { label: 'Work Clock', href: '/attendance', icon: Clock },
         { label: 'Personal Dashboard', href: '/dashboard', icon: LayoutDashboard },
         ...(user.role === 'admin' || user.role === 'manager'
           ? [{ label: 'Admin Dashboard', href: '/dashboard/admin', icon: Shield }]
@@ -159,6 +165,22 @@ export function DesktopSidebar() {
                     {Icon && <Icon className={`w-4 h-4 ${isActive ? 'text-[#9B7BFF]' : 'text-[#A6B1D0]'}`} />}
                     <span>{item.label}</span>
                   </div>
+                  {item.href === '/attendance' && isClockedIn && (
+                    <span
+                      className={`inline-flex items-center space-x-1 px-1.5 py-0.5 rounded-full border text-[9px] font-bold ${
+                        activeSession?.is_paused
+                          ? 'bg-[#F59E0B]/15 border-[#F59E0B]/40 text-[#F59E0B]'
+                          : 'bg-[#10B981]/15 border-[#10B981]/40 text-[#10B981]'
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          activeSession?.is_paused ? 'bg-[#F59E0B]' : 'bg-[#10B981] animate-pulse'
+                        }`}
+                      />
+                      <span>{activeSession?.is_paused ? 'PAUSED' : 'ON'}</span>
+                    </span>
+                  )}
 
                 </Link>
               );

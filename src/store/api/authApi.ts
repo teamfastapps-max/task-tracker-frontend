@@ -20,7 +20,7 @@ export const authApi = baseApi.injectEndpoints({
           }));
         } catch {}
       },
-      invalidatesTags: ['Auth', 'Users'],
+      invalidatesTags: ['Auth', 'Users', 'Attendance'],
     }),
 
     login: builder.mutation<TokenResponse, LoginRequest>({
@@ -39,7 +39,7 @@ export const authApi = baseApi.injectEndpoints({
           }));
         } catch {}
       },
-      invalidatesTags: ['Auth', 'Users'],
+      invalidatesTags: ['Auth', 'Users', 'Attendance'],
     }),
 
     refreshToken: builder.mutation<TokenResponse, RefreshTokenRequest>({
@@ -64,7 +64,7 @@ export const authApi = baseApi.injectEndpoints({
           dispatch(logout());
         }
       },
-      invalidatesTags: ['Auth', 'Users', 'Dashboard', 'Notifications', 'Tasks', 'Teams'],
+      invalidatesTags: ['Auth', 'Users', 'Dashboard', 'Notifications', 'Tasks', 'Teams', 'Attendance'],
     }),
   }),
 });
