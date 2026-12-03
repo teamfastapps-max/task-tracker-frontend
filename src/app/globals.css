@@ -66,3 +66,263 @@ body {
     radial-gradient(circle at 10% 20%, rgba(85, 40, 245, 0.12) 0%, transparent 40%),
     radial-gradient(circle at 90% 80%, rgba(117, 71, 255, 0.08) 0%, transparent 40%);
 }
+
+/* ============================================================================
+   LIGHT MODE THEME (Dark Mode remains 100% untouched above)
+   ============================================================================ */
+html.light {
+  color-scheme: light;
+  --background: #F4F6FB;
+  --foreground: #0F172A;
+}
+
+html.light body {
+  background-color: #F4F6FB;
+  color: #0F172A;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+}
+
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #6547FF;
+}
+
+html.light .glow-card {
+  box-shadow: 0px 8px 28px rgba(15, 23, 42, 0.08);
+}
+
+/* Main & Secondary Backgrounds */
+html.light .bg-\[\#080B1A\] {
+  background-color: #F4F6FB;
+}
+
+html.light .bg-\[\#080B1A\]\/85 {
+  background-color: rgba(255, 255, 255, 0.9);
+}
+
+html.light .bg-\[\#080B1A\]\/80,
+html.light .bg-\[\#04060E\]\/80 {
+  background-color: rgba(15, 23, 42, 0.45);
+}
+
+html.light .bg-\[\#0A0D1F\] {
+  background-color: #F8FAFC;
+}
+
+html.light aside.bg-\[\#0D1228\] {
+  background-color: #FFFFFF;
+}
+
+html.light .bg-\[\#0D1228\] {
+  background-color: #F8FAFC;
+}
+
+html.light .bg-\[\#0D1228\]\/95 {
+  background-color: rgba(255, 255, 255, 0.96);
+}
+
+html.light .bg-\[\#0D1228\]\/80 {
+  background-color: rgba(248, 250, 252, 0.92);
+}
+
+html.light .bg-\[\#141B35\],
+html.light .bg-\[\#191F3A\] {
+  background-color: #FFFFFF;
+}
+
+html.light .bg-\[\#141B35\]\/90 {
+  background-color: rgba(255, 255, 255, 0.96);
+}
+
+html.light .bg-\[\#141B35\]\/70 {
+  background-color: rgba(255, 255, 255, 0.94);
+}
+
+html.light .bg-\[\#141B35\]\/40 {
+  background-color: rgba(255, 255, 255, 0.88);
+}
+
+html.light .bg-\[\#192343\] {
+  background-color: #F1F5F9;
+}
+
+html.light .bg-\[\#192343\]\/80 {
+  background-color: #E2E8F0;
+}
+
+html.light .bg-\[\#1A1040\] {
+  background-color: #EDE9FE;
+}
+
+html.light .bg-\[\#252F55\],
+html.light .before\:bg-\[\#252F55\]::before {
+  background-color: #CBD5E1;
+}
+
+/* Toast Surfaces */
+html.light .bg-\[\#0D1B2A\]\/90 {
+  background-color: rgba(236, 253, 245, 0.96);
+}
+
+html.light .bg-\[\#1F101A\]\/90 {
+  background-color: rgba(255, 241, 242, 0.96);
+}
+
+/* Banner Gradients */
+html.light .from-\[\#141B35\] {
+  --tw-gradient-from: #FFFFFF var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(255 255 255 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+html.light .via-\[\#192343\] {
+  --tw-gradient-to: rgb(245 243 255 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), #F5F3FF var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+
+html.light .to-\[\#141B35\] {
+  --tw-gradient-to: #FFFFFF var(--tw-gradient-to-position);
+}
+
+/* Native Select Options */
+html.light select option.bg-\[\#0D1228\] {
+  background-color: #FFFFFF;
+  color: #0F172A;
+}
+
+/* Borders, Dividers & Rings */
+html.light .border-\[\#252F55\] {
+  border-color: #E2E8F0;
+}
+
+html.light .border-\[\#252F55\]\/60 {
+  border-color: rgba(226, 232, 240, 0.85);
+}
+
+html.light .border-\[\#252F55\]\/80 {
+  border-color: rgba(226, 232, 240, 0.95);
+}
+
+html.light .border-\[\#0D1228\] {
+  border-color: #FFFFFF;
+}
+
+html.light .divide-\[\#252F55\]\/60 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(226, 232, 240, 0.85);
+}
+
+html.light .ring-\[\#080B1A\],
+html.light .ring-\[\#141B35\] {
+  --tw-ring-color: #FFFFFF;
+}
+
+html.light .ring-\[\#252F55\] {
+  --tw-ring-color: #CBD5E1;
+}
+
+html.light .ring-offset-\[\#141B35\] {
+  --tw-ring-offset-color: #FFFFFF;
+}
+
+/* Hover & Disabled States */
+html.light .hover\:bg-\[\#192343\]:hover {
+  background-color: #EEF2FF;
+}
+
+html.light .hover\:bg-\[\#192343\]\/60:hover {
+  background-color: rgba(238, 242, 255, 0.85);
+}
+
+html.light .hover\:bg-\[\#141B35\]:hover {
+  background-color: #F1F5F9;
+}
+
+html.light .hover\:bg-\[\#141B35\]\/60:hover {
+  background-color: rgba(241, 245, 249, 0.85);
+}
+
+html.light .hover\:bg-\[\#0D1228\]:hover {
+  background-color: #E2E8F0;
+}
+
+html.light .disabled\:bg-\[\#080B1A\]:disabled {
+  background-color: #F1F5F9;
+}
+
+/* Light Mode Soft Shadows */
+html.light .shadow-\[0px_16px_48px_rgba\(8\,11\,26\,0\.9\)\] {
+  box-shadow: 0px 14px 40px rgba(15, 23, 42, 0.1);
+}
+
+html.light .shadow-\[0px_8px_32px_rgba\(8\,11\,26\,0\.75\)\] {
+  box-shadow: 0px 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* Text Colors */
+html.light .text-\[\#F8FAFC\] {
+  color: #0F172A;
+}
+
+html.light .text-\[\#A6B1D0\],
+html.light .text-\[\#929DB5\],
+html.light .text-\[\#94A3B8\] {
+  color: #475569;
+}
+
+html.light .text-\[\#C8BFFF\],
+html.light .hover\:text-\[\#C8BFFF\]:hover,
+html.light .group:hover .group-hover\:text-\[\#C8BFFF\] {
+  color: #5528F5;
+}
+
+html.light .text-\[\#9B7BFF\] {
+  color: #6547FF;
+}
+
+html.light .text-\[\#C4B5FD\] {
+  color: #6D28D9;
+}
+
+html.light .text-\[\#38BDF8\] {
+  color: #0284C7;
+}
+
+html.light .placeholder-\[\#64748B\]::placeholder {
+  color: #94A3B8;
+}
+
+html.light .hover\:text-white:hover {
+  color: #0F172A;
+}
+
+html.light .text-white {
+  color: #0F172A;
+}
+
+/* Preserve white text on solid colored / gradient buttons, avatars, and category badges */
+html.light .text-white:where(
+  [class~="from-[#5528F5]"],
+  [class~="from-[#7547FF]"],
+  [class~="from-[#10B981]"],
+  [class~="bg-[#5528F5]"],
+  [class~="bg-[#F43F5E]"],
+  [style*="background-color"]
+),
+html.light [class~="from-[#5528F5]"] .text-white,
+html.light [class~="from-[#7547FF]"] .text-white,
+html.light [class~="from-[#10B981]"] .text-white,
+html.light [class~="bg-[#5528F5]"] .text-white,
+html.light [class~="bg-[#F43F5E]"] .text-white,
+html.light .hover\:text-white:where(
+  [class~="from-[#5528F5]"],
+  [class~="bg-[#5528F5]"],
+  [class~="bg-[#F43F5E]"]
+):hover {
+  color: #FFFFFF;
+}

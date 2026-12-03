@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAppSelector } from '@/store/hooks';
 import { TaskTrackerLogo } from '@/components/common/TaskTrackerLogo';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { ArrowRight, CheckCircle2, Shield, Zap } from 'lucide-react';
 
 export default function WelcomePage() {
@@ -26,12 +27,15 @@ export default function WelcomePage() {
       {/* Top Header */}
       <div className="relative z-10 flex items-center justify-between max-w-5xl mx-auto w-full pt-4">
         <TaskTrackerLogo size="md" showText />
-        <Link
-          href="/login"
-          className="text-sm font-semibold text-[#A6B1D0] hover:text-white px-4 py-2 rounded-xl hover:bg-[#141B35] transition-all"
-        >
-          Sign In
-        </Link>
+        <div className="flex items-center gap-3">
+          <ThemeToggle alwaysShowLabels />
+          <Link
+            href="/login"
+            className="text-sm font-semibold text-[#A6B1D0] hover:text-white px-4 py-2 rounded-xl hover:bg-[#141B35] transition-all"
+          >
+            Sign In
+          </Link>
+        </div>
       </div>
 
       {/* Hero Content */}

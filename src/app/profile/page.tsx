@@ -11,6 +11,7 @@ import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
 import { Skeleton } from '@/components/common/Skeleton';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { formatDate, getInitials } from '@/lib/utils';
 import {
   User,
@@ -24,6 +25,7 @@ import {
   CheckSquare,
   Sparkles,
   Clock,
+  Palette,
 } from 'lucide-react';
 
 export default function MyProfilePage() {
@@ -83,6 +85,19 @@ export default function MyProfilePage() {
 
           {/* Account Actions Navigation List */}
           <div className="bg-[#141B35] border border-[#252F55] rounded-3xl p-4 shadow-xl divide-y divide-[#252F55]/60">
+            <div className="flex items-center justify-between p-3.5 rounded-xl gap-3">
+              <div className="flex items-center space-x-3">
+                <div className="w-9 h-9 rounded-xl bg-[#5528F5]/15 border border-[#5528F5]/30 flex items-center justify-center text-[#9B7BFF]">
+                  <Palette className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-white">Theme Mode</h4>
+                  <p className="text-[11px] text-[#A6B1D0]">Switch between Dark and Light appearance</p>
+                </div>
+              </div>
+              <ThemeToggle alwaysShowLabels />
+            </div>
+
             <Link
               href="/attendance"
               className="flex items-center justify-between p-3.5 rounded-xl hover:bg-[#192343] transition-colors group"

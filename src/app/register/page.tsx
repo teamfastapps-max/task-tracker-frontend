@@ -7,6 +7,7 @@ import { useRegisterMutation } from '@/store/api/authApi';
 import { useAppDispatch } from '@/store/hooks';
 import { showToast } from '@/store/slices/uiSlice';
 import { TaskTrackerLogo } from '@/components/common/TaskTrackerLogo';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { Input } from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
 import { Mail, Lock, User, Eye, EyeOff, ArrowRight } from 'lucide-react';
@@ -62,6 +63,9 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen bg-[#080B1A] flex flex-col justify-center items-center p-4 relative overflow-hidden selection:bg-[#5528F5] selection:text-white">
+      <div className="fixed top-4 right-4 z-20">
+        <ThemeToggle alwaysShowLabels />
+      </div>
       {/* Ambient background lighting */}
       <div className="fixed top-[-100px] left-1/2 -translate-x-1/2 w-[450px] h-[350px] bg-[#5528F5]/20 rounded-full blur-[100px] pointer-events-none" />
       <div className="fixed bottom-[-100px] left-1/2 -translate-x-1/2 w-[400px] h-[300px] bg-[#7547FF]/15 rounded-full blur-[90px] pointer-events-none" />

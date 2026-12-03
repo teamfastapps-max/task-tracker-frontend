@@ -7,6 +7,7 @@ import { Bell, ArrowLeft, Plus, Clock } from 'lucide-react';
 import { useAppSelector } from '@/store/hooks';
 import { useGetUnreadCountQuery } from '@/store/api/notificationsApi';
 import { useGetAttendanceStatusQuery } from '@/store/api/attendanceApi';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { getInitials } from '@/lib/utils';
 
 interface HeaderProps {
@@ -89,8 +90,10 @@ export function Header({ title, showBack = false, backHref, rightAction }: Heade
         </div>
 
         {/* Right Section */}
-        <div className="flex items-center space-x-2.5">
+        <div className="flex items-center space-x-2">
           {rightAction}
+
+          <ThemeToggle />
 
           {isAuthenticated && (
             <>
