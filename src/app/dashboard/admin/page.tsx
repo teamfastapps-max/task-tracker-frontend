@@ -7,6 +7,7 @@ import { AuthGuard } from '@/components/layout/AuthGuard';
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/common/Card';
 import { Skeleton } from '@/components/common/Skeleton';
+import { MonthlyWorkingHoursChart } from '@/components/admin/MonthlyWorkingHoursChart';
 import {
   Shield,
   Users,
@@ -100,6 +101,9 @@ export default function AdminDashboardPage() {
               </div>
             </Card>
           </div>
+
+          {/* Employee Per-Month Working Hours Bar Graph (Admin Only) */}
+          {user?.role === 'admin' && <MonthlyWorkingHoursChart showUserSelector />}
 
           {/* Quick Management Navigation Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">

@@ -50,6 +50,26 @@ export interface AdminUserActivityDetailResponse {
   location_logs: UserLocationResponse[];
 }
 
+export interface MonthlyWorkItem {
+  month: number;
+  month_name: string;
+  short_name: string;
+  working_seconds: number;
+  pause_seconds: number;
+  working_hours: number;
+  pause_hours: number;
+  sessions_count: number;
+}
+
+export interface AdminMonthlyHoursResponse {
+  year: number;
+  user_id: string | null;
+  total_working_seconds: number;
+  total_pause_seconds: number;
+  total_sessions: number;
+  months: MonthlyWorkItem[];
+}
+
 export const attendanceApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getAttendanceStatus: builder.query<AttendanceStatusResponse, void>({
@@ -105,6 +125,21 @@ export const attendanceApi = baseApi.injectEndpoints({
       query: (userId) => `/api/v1/attendance/admin/users/${userId}`,
       providesTags: ['Attendance'],
     }),
+
+    getAdminMonthlyHours: builder.query<
+      AdminMonthlyHoursResponse,
+      { year: number; user_id?: string; tz_offset_minutes?: number }
+    >({
+      query: ({ year, user_id, tz_offset_minutes = 0 }) => ({
+        url: '/api/v1/attendance/admin/monthly-hours',
+        params: {
+          year,
+          ...(user_id ? { user_id } : {}),
+          tz_offset_minutes,
+        },
+      }),
+      providesTags: ['Attendance'],
+    }),
   }),
 });
 
@@ -117,4 +152,5 @@ export const {
   useGetAttendanceHistoryQuery,
   useGetAdminUsersActivitySummaryQuery,
   useGetAdminUserActivityDetailQuery,
+  useGetAdminMonthlyHoursQuery,
 } = attendanceApi;

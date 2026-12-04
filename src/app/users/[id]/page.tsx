@@ -11,6 +11,7 @@ import { AuthGuard } from '@/components/layout/AuthGuard';
 import { Header } from '@/components/layout/Header';
 import { Badge } from '@/components/common/Badge';
 import { Skeleton } from '@/components/common/Skeleton';
+import { MonthlyWorkingHoursChart } from '@/components/admin/MonthlyWorkingHoursChart';
 import { formatDate, formatDateTime, getInitials } from '@/lib/utils';
 import {
   Mail,
@@ -203,6 +204,12 @@ export default function UserDetailsPage() {
                   )}
                 </div>
               </div>
+
+              {/* Per-Month Working Hours Bar Graph */}
+              <MonthlyWorkingHoursChart
+                fixedUserId={userId}
+                employeeName={`${user.first_name} ${user.last_name}`}
+              />
 
               {/* Detailed Work Sessions & Login/Logout Logs */}
               <div className="bg-[#141B35] border border-[#252F55] rounded-3xl p-4 sm:p-6 shadow-xl space-y-4">
